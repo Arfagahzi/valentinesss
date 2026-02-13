@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise ❤️</title>
+    <style>
+        /* Base Styles */
+        * { box-sizing: border-box; padding: 0; margin: 0; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 140vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Background Images Styling */
+        .bg-photos {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1; /* Behind the card */
+            display: none; /* Hidden until the end */
+        }
+
+        .bg-photos.active { display: block; }
+
+        .corner-img {
+            position: absolute;
+            width: 180px; /* Adjust size as you like */
+            height: auto;
+            border-radius: 12px;
+            border: 5px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            opacity: 0;
+            animation: fadeIn 2s forwards;
+        }
+
+        /* Specific positions for the 4 images */
+        .left-top { top: 5%; left: 5%; transform: rotate(-10deg); }
+        .left-bottom { bottom: 5%; left: 8%; transform: rotate(5deg); animation-delay: 0.5s; }
+        .right-top { top: 10%; right: 5%; transform: rotate(12deg); animation-delay: 1s; }
+        .right-bottom { bottom: 8%; right: 7%; transform: rotate(-8deg); animation-delay: 1.5s; }
+
+        .card.expanded { max-width: 800px; padding: 3rem; }
+
+        .heart-svg { fill: #ff4b6e; transform-origin: center; animation: pulse 1.5s ease-in-out infinite; flex-shrink: 0; }
+        
+        .message {
+            font-size: 1.6rem; color: #333; margin: 1rem 0;
+            opacity: 0; transform: translateY(20px);
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .final-letter {
+            font-size: 1.15rem; color: #444; line-height: 1.8; text-align: left;
+            overflow-y: auto; padding-right: 15px; margin-top: 20px;
+            opacity: 0; animation: fadeIn 2s ease-out forwards 0.5s;
+            scrollbar-width: thin; scrollbar-color: #ff9a9e transparent;
+        }
+
+        .final-letter p { margin-bottom: 1.5rem; }
+        .final-letter::-webkit-scrollbar { width: 6px; }
+        .final-letter::-webkit-scrollbar-thumb { background-color: #ff9a9e; border-radius: 10px; }
+
+        .btn-container { display: flex; gap: 1rem; justify-content: center; margin: 1.5rem 0; position: relative; min-height: 60px; }
+        .btn {
+            background: #ff4b6e; color: white; border: none; padding: 1rem 2.2rem;
+            border-radius: 50px; font-size: 1.2rem; cursor: pointer; transition: 0.3s;
+            z-index: 11;
+        }
+        .btn:hover { background: #ff3356; transform: scale(1.1); }
+        .btn.no { background: #777; position: relative; z-index: 100; }
+
+        .question { display: none; }
+        .question.active { display: block; }
+
+        .hover-img { display: none; margin-top: 20px; animation: fadeIn 0.3s ease-in; }
+        .hover-img img { width: 190px; border-radius: 15px; border: 3px solid #ff4b6e; }
+
+        .firework { position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; z-index: 5; }
+        .floating-hearts { position: absolute; width: 100%; height: 100%; pointer-events: none; top: 0; left: 0; }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+        @keyframes floatUp { 
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; } 
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; } 
+        }
+        @keyframes burst {
+            0% { transform: translate(0, 0); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="assets/audio/elissa.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="bg-photos" id="finalPhotos">
+        <img src="assets/images/1.jpg" class="corner-img left-top" alt="Memory 1">
+        <img src="assets/images/2.jpg" class="corner-img left-bottom" alt="Memory 2">
+        <img src="assets/images/3.jpg" class="corner-img right-top" alt="Memory 3">
+        <img src="assets/images/4.jpg" class="corner-img right-bottom" alt="Memory 4">
+    </div>
+
+    <div class="card" id="mainCard">
+        <div class="heart-container">
+            <svg viewBox="0 0 100 100" width="80" height="80">
+                <path class="heart-svg" d="M50 88.9L16.7 55.6C7.2 46.1 7.2 30.9 16.7 21.4s24.7-9.5 34.2 0L50 20.5l-0.9 0.9c9.5-9.5 24.7-9.5 34.2 0s9.5 24.7 0 34.2L50 88.9z"/>
+            </svg>
+        </div>
+
+        <div class="question active" id="q1">
+            <h1 class="message">Hibouti will you be my Valentine? 💝</h1>
+            <div class="btn-container">
+                <button class="btn" onclick="startEverything(1)">Yes!</button>
+                <button class="btn no" onmouseover="dodgeNo(1)">No</button>
+            </div>
+        </div>
+
+        <div class="question" id="q2">
+            <h1 class="message">Would you like to go on a date with me? 🌹</h1>
+            <div class="btn-container">
+                <button class="btn" onclick="nextQuestion(2)">Of course!</button>
+                <button class="btn no" onmouseover="dodgeNo(2)">No way</button>
+            </div>
+            <div id="hover-img-2" class="hover-img">
+                <img src="https://media.tenor.com/GJ_3WXwhIWMAAAAe/freaky.png" alt="cute gif">
+            </div>
+        </div>
+
+        <div class="question" id="q3">
+            <h1 class="message">Can I have a hug? 🤗</h1>
+            <div class="btn-container">
+                <button class="btn" onclick="nextQuestion(3)">Come here!</button>
+                <button class="btn no" onmouseover="dodgeNo(3)">Nope</button>
+            </div>
+            <div id="hover-img-3" class="hover-img">
+                <img src="https://media.tenor.com/GJ_3WXwhIWMAAAAe/freaky.png" alt="cute gif">
+            </div>
+        </div>
+
+        <div class="question" id="final">
+            <h1 class="message">To My Bawela ❤️</h1>
+            <div class="final-letter">
+                <p>Rouhi habit nkolek se3a kbal kolchy benesba leya famesh iid hob, Ena nhebek mel lahdha li araftek feha❤️</p>
+                <p>Mais moch mochkol medem je nhar li nes lkol hebla alih khn nkoun hebel alik enty taw. Kbal kolshy belhak farhan o hamdoulah li araftek o benesba leya cbn yaani maadsh nesthak akther men haka deja kaaid nehmed f rabi lil o nhar eli araftek o belhak nedii fkol sle enou dawem hkeytna o yfadhlna lebaadhna o yahmina.</p>
+                <p>Theni haja rani belhak nhebek. Berasmi rani nhebek nhebeek todkhel lsamsoumet kalbi o taaref li ena kadeh nhebek enty inaya li nra behom denya enty rouhi enty lahwe li netnafsou enty belhak kolshy fhyeti yeser mabanek o yeser marteh enty laabd li ki nebda metkalak nemshilou laabd li yfarhadni laabd li belhak habni bl tari9a shiha wlh kad maaecht mahasitsh b aabd habni kifek belhak matebeedsh o matemshish khatr mesthaklek alekher ya rouh kalbii.</p>
+                <p>Inshalah ykoun lowel o mosh ekher iid hob maabdhna khatr bsh ndhakrek bih 10 snin okhrin o ahna netsawer waktha marsin o nkolek tetdhaker o tetdhaker hhh 🤣 zah hibouti chbik bena enty laabdli ykhalini merteh o netsaref ala tbiiti o belhak netsaref o manehsebch kifeh bsh tkoun reaction mteik khatr belhak thasasni merteh maak o maksh laabd li tokeed t’thabet maaya o trakez yaani belhak merteh.</p>
+                <p>Hibouti ena maak o manish bsh nkhalik nouuedek o mayfara9na ken lmout o bsh nokeed maak lekher nfas inshalah o kotlek medemk maaya bsh nfarhek o nfarhek l2a9sa manejm o nshlh naawedhlek chwaya meli maa3echtouch o n3aych’houlek maaya o nwaferhoulek maaya.</p>
+                <p>Manish bsh nahki barcha waala ntawel barcha fl hdith netsawr leklem lkol taarfou o nheb lahkika nkhali lel fe3l inshalah ykoun lien hedha eejbek o li amaltou farhek matetsawerch kadeh dokht fih bsh wsolt amaltou raw chy hedha moch mteii🤣</p>
+                <p>Binet lyoutube o github o chat gpt kaaid ywarili raw dokht hhh o belhak teebt ama le maomri maneteeeb medem lhaja lik , nhebek ya rouh e rouh ❤️</p>
+            </div>
+        </div>
+
+        <div class="floating-hearts" id="heartBox"></div>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        const card = document.getElementById('mainCard');
+
+        function startEverything(qNum) {
+            music.play().catch(e => console.log("Audio play blocked until click."));
+            nextQuestion(qNum);
+        }
+
+        function nextQuestion(qNum) {
+            document.getElementById(`q${qNum}`).classList.remove('active');
+            if (qNum < 3) {
+                document.getElementById(`q${qNum + 1}`).classList.add('active');
+            } else {
+                card.classList.add('expanded');
+                document.getElementById('final').classList.add('active');
+                // SHOW THE IMAGES HERE
+                document.getElementById('finalPhotos').classList.add('active');
+                document.querySelectorAll('.hover-img').forEach(img => img.style.display = 'none');
+                celebrate();
+            }
+        }
+
+        function dodgeNo(qNum) {
+            const activeQ = document.querySelector('.question.active');
+            const btnNo = activeQ.querySelector('.btn.no');
+            if (qNum === 2 || qNum === 3) {
+                document.getElementById(`hover-img-${qNum}`).style.display = 'block';
+            }
+            btnNo.style.position = 'absolute';
+            btnNo.style.left = Math.random() * 80 + '%';
+            btnNo.style.top = Math.random() * 80 + '%';
+        }
+
+        function celebrate() {
+            const heartBox = document.getElementById('heartBox');
+            setInterval(() => {
+                const heart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                heart.setAttribute('viewBox', '0 0 100 100');
+                const size = 15 + Math.random() * 25;
+                heart.style.width = size + 'px';
+                heart.style.position = 'absolute';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.bottom = '-5%';
+                heart.style.animation = `floatUp ${3 + Math.random() * 3}s linear forwards`;
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute('d', 'M50 88.9L16.7 55.6C7.2 46.1 7.2 30.9 16.7 21.4s24.7-9.5 34.2 0L50 20.5l-0.9 0.9c9.5-9.5 24.7-9.5 34.2 0s9.5 24.7 0 34.2L50 88.9z');
+                path.style.fill = `hsl(${Math.random() * 40 + 330}, 100%, 70%)`;
+                heart.appendChild(path);
+                heartBox.appendChild(heart);
+                setTimeout(() => heart.remove(), 5000);
+            }, 100);
+
+            setInterval(() => {
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                for (let i = 0; i < 30; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'firework';
+                    p.style.left = x + 'px'; p.style.top = y + 'px';
+                    p.style.backgroundColor = ['#ff4b6e', '#ffd700', '#ffffff'][Math.floor(Math.random() * 3)];
+                    p.style.setProperty('--x', (Math.random() - 0.5) * 500 + 'px');
+                    p.style.setProperty('--y', (Math.random() - 0.5) * 500 + 'px');
+                    p.style.animation = 'burst 1.5s ease-out forwards';
+                    document.body.appendChild(p);
+                    setTimeout(() => p.remove(), 1500);
+                }
+            }, 500);
+        }
+    </script>
+</body>
+</html>
